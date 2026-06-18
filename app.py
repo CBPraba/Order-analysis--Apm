@@ -139,22 +139,26 @@ with tab3:
     
     # Add filters
     filter_col1, filter_col2 = st.columns([1, 1])
+    df1_filtered = df1.copy()
+    
+    def safe_multiselect(label, values):
+        values = [v for v in pd.unique(values) if pd.notna(v)]
+        if not values:
+            return None
+        default = values[:5]
+        return st.multiselect(label, options=values, default=default)
     
     with filter_col1:
         if 'process_flow' in df1.columns:
-            selected_flow = st.multiselect("Process Flow", 
-                                          options=df1['process_flow'].unique(), 
-                                          default=df1['process_flow'].unique()[:5])
-            df1_filtered = df1[df1['process_flow'].isin(selected_flow)]
-        else:
-            df1_filtered = df1
+            selected_flow = safe_multiselect("Process Flow", df1['process_flow'])
+            if selected_flow is not None:
+                df1_filtered = df1_filtered[df1_filtered['process_flow'].isin(selected_flow)]
     
     with filter_col2:
         if 'kora_stage' in df1.columns:
-            selected_stage = st.multiselect("Kora Stage", 
-                                           options=df1['kora_stage'].unique(), 
-                                           default=df1['kora_stage'].unique()[:5])
-            df1_filtered = df1_filtered[df1_filtered['kora_stage'].isin(selected_stage)]
+            selected_stage = safe_multiselect("Kora Stage", df1['kora_stage'])
+            if selected_stage is not None:
+                df1_filtered = df1_filtered[df1_filtered['kora_stage'].isin(selected_stage)]
     
     # Summary by selected filters
     if len(df1_filtered) > 0:
